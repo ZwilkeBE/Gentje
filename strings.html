@@ -233,8 +233,8 @@
 
   <h2>POGO GENT — Trade Strings</h2>
   
-  <!-- Info balk -->
-  <div id="top-info" class="top-info">Gegevens laden uit Google Sheets...</div>
+  <!-- Vaste info balk -->
+  <div id="top-info" class="top-info">Random info: XL Magikarp = 13,13 - XS Rattata = 2,41</div>
   
   <!-- Snelmenu Keuzelijst -->
   <div class="search-container">
@@ -260,27 +260,22 @@
       
       const rows = parseCSVLines(data);
       const container = document.getElementById('strings-container');
-      const topInfo = document.getElementById('top-info');
       const dropdown = document.getElementById('player-dropdown');
       
       container.innerHTML = '';
       dropdown.innerHTML = '<option value="">-- Kies een speler uit de lijst --</option>';
 
-      // Eerste regel: Random info
-      if (rows.length > 0 && rows[0]) {
-        topInfo.innerText = rows[0];
-      }
-
       let currentCard = null;
       let lastCategory = '';
       let playerList = [];
 
+      // Start vanaf regel 1 zodat rij 1 ("Random info: ...") uit de sheet wordt overgeslagen
       for (let i = 1; i < rows.length; i++) {
         let text = rows[i] ? rows[i].trim() : '';
         if (!text) continue;
 
-        // Negeer `#REF!` regels volledig
-        if (text.includes('#REF!')) continue;
+        // Negeer `#REF!` en de info-regel volledig
+        if (text.includes('#REF!') || text.toLowerCase().startsWith('random info:')) continue;
 
         const isUrl = text.startsWith('http://') || text.startsWith('https://');
         
@@ -318,7 +313,7 @@
           currentCard.appendChild(copyBtn);
 
         } else if (isUnownList && currentCard) {
-          // UNOWN LETTERS BLOK (Wordt nu netjes toegevoegd binnen de kaart!)
+          // UNOWN LETTERS BLOK
           const unownBox = document.createElement('div');
           unownBox.className = 'unown-box';
           unownBox.innerText = text;
